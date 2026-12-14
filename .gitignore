@@ -1,0 +1,11 @@
+.env
+.launcher/
+demo-signing/
+.venv/
+__pycache__/
+.pytest_cache/
+*.db
+storage/
+*.pem
+node_modules/
+dist/

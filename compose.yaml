@@ -1,0 +1,24 @@
+name: authshield-db
+
+services:
+  postgres:
+    image: pgvector/pgvector:pg16@sha256:484e838076e04939d27d3e176e91c86eea96236126023be8d3059761122e579f
+    command: ['postgres', '-c', 'max_prepared_transactions=64']
+    environment:
+      POSTGRES_DB: postgres
+      POSTGRES_USER: authshield_owner
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Run python -m scripts.init_env first}
+      POSTGRES_INITDB_ARGS: --auth-host=scram-sha-256
+    ports:
+      - '127.0.0.1:${AUTHSHIELD_DB_PORT:-55432}:5432'
+    volumes:
+      - database-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U authshield_owner -d postgres']
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    restart: unless-stopped
+
+volumes:
+  database-data:
